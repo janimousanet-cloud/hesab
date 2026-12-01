@@ -1,5 +1,5 @@
 // Offline cache for the ledger app. Network first, cache as fallback.
-const CACHE = 'hesab-v1';
+const CACHE = 'hesab-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './fonts/Vazirmatn.woff2',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {

@@ -105,6 +105,10 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .filters select,.filters input,.field input,.field select,.field textarea{background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;min-width:0}
 .filters input[type=search]{flex:1 1 160px}
+.hdr-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.addtop{display:inline-flex;align-items:center;gap:6px;padding:9px 16px}
+@media (min-width:701px){.fab{display:none!important}}
+@media (max-width:700px){.addtop{display:none}}
 .fab{position:fixed;left:max(20px,calc(env(safe-area-inset-left,0px) + 20px));bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:25;background:var(--accent);color:var(--accent-ink);border:0;border-radius:16px;padding:14px 20px;font-weight:800;box-shadow:var(--shadow);cursor:pointer;display:flex;gap:6px;align-items:center}
 @media (max-width:700px){.fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
@@ -155,12 +159,13 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
       <h1 id="title">دفتر علی و حمید</h1>
       <button class="syncpill" id="syncpill" title="همگام‌سازی"><i></i><span id="synctext">…</span></button>
     </div>
+    <div class="hdr-actions"><button class="btn primary addtop" id="addTop"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>ثبت هزینه یا درآمد</button>
     <nav class="tabs" id="tabs" aria-label="بخش‌ها">
       <button data-v="home" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>خلاصه</button>
       <button data-v="ledger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9h6M9 13h6"/></svg>دفتر</button>
       <button data-v="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>گزارش</button>
       <button data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>تنظیمات</button>
-    </nav>
+    </nav></div>
   </header>
   <div id="status" hidden class="notice"></div>
   <main id="view"></main>
@@ -339,7 +344,7 @@ function entryList(list,{group=true}={}){
   const s=[...list].sort((a,b)=>-cmp(a,b));let out='',cur='';
   for(const e of s){if(group&&e.d!==cur){if(cur)out+='</div>';cur=e.d;out+=`<div class="day">${fmtDate(e.d)}</div><div class="list">`}out+=entryRow(e)}
   return group?out+'</div>':`<div class="list">${out}</div>`}
-function emptyState(){return `<div class="card empty"><b>دفتر هنوز خالی است</b>اولین هزینه یا درآمد را با دکمهٔ «ثبت» اضافه کنید. هر چیزی که شما یا ${esc(pname(other(conn&&conn.me||'p1')))} ثبت کنید، روی گوشی و لپ‌تاپ هر دو نفر دیده می‌شود.</div>`}
+function emptyState(){return `<div class="card empty"><b>دفتر هنوز خالی است</b>اولین هزینه یا درآمد را با دکمهٔ «ثبت» اضافه کنید. هر چیزی که شما یا ${esc(pname(other(conn&&conn.me||'p1')))} ثبت کنید، روی گوشی و لپ‌تاپ هر دو نفر دیده می‌شود.<div style="margin-top:14px"><button class="btn primary" id="addFirst">+ ثبت اولین هزینه یا درآمد</button></div></div>`}
 
 function balanceCard(){
   const{D,d}=pocket(entries);const s1=+cfg.share1||50;
@@ -491,6 +496,7 @@ function bindSetup(){
   document.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>finishSetup(b.dataset.me))}
 function bindView(){
   document.querySelectorAll('.entry').forEach(b=>b.onclick=()=>{const e=entries.find(x=>x.id===b.dataset.id);if(e)openSheet(e)});
+  const af=$('#addFirst');if(af)af.onclick=()=>openSheet(null);
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   const sb=$('#settleBtn');if(sb)sb.onclick=()=>{const{D}=pocket(entries);openSheet(null,{t:'set',p:D>0?'p2':'p1',to:D>0?'p1':'p2',a:Math.round(Math.abs(D))})};
   const dbt=$('#detailBtn');if(dbt)dbt.onclick=()=>{const s=$('#split');s.hidden=!s.hidden;dbt.setAttribute('aria-expanded',String(!s.hidden))};
@@ -586,7 +592,7 @@ function importBackup(ev){const f=ev.target.files&&ev.target.files[0];if(!f)retu
   r.readAsText(f)}
 
 /* ---------- boot ---------- */
-$('#fab').onclick=()=>openSheet(null);
+$('#fab').onclick=()=>openSheet(null);$('#addTop').onclick=()=>openSheet(null);
 derive();render();
 if(conn)sync();
 setInterval(()=>{if(conn&&document.visibilityState==='visible')sync()},60000);
